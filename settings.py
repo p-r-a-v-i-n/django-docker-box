@@ -22,7 +22,14 @@ def _build_databases_setting() -> dict[str, Any]:
             }
 
         if engine.endswith(".mysql"):
-            entry["TEST"] = {"CHARSET": "utf8mb4"}
+            entry["TEST"] = {
+                "CHARSET": "utf8mb4",
+                "ssl-mode": "DISABLED",  # Flattened directly into the TEST dictionary
+            }
+            entry["OPTIONS"] = {
+                "ssl_mode": "DISABLED",
+                "ssl": {},
+            }
 
         if engine.endswith(".oracle"):
             entry |= {

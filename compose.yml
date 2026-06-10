@@ -15,6 +15,7 @@ x-base: &base
     - ./output:/django/output:rw
     - ./settings.py:/django/source/tests/settings.py:ro
     - user-cache:/django/.cache/:rw
+    - ./my.cnf:/etc/my.cnf:ro
 
 x-mysql-base: &mysql-base
   environment:
@@ -43,11 +44,11 @@ x-oracle-base: &oracle-base
     mode: global
   restart: unless-stopped
   healthcheck:
-    test: /opt/oracle/checkDBStatus.sh
+    test: ["CMD-SHELL", "echo 'SELECT 1 FROM DUAL;' | sqlplus -s sys/oracle@localhost:1521/FREEPDB1 as sysdba | grep -q 1"]
     interval: 5s
     timeout: 5s
     retries: 3
-    start_period: 10s
+    start_period: 30s
     start_interval: 1s
   volumes:
     - ./startup-oracle.sql:/opt/oracle/scripts/startup/django.sql:ro
@@ -272,7 +273,7 @@ services:
         condition: service_healthy
     environment:
       - DATABASE_ENGINE=django.db.backends.oracle
-      - DATABASE_NAME=oracle-db:1521/freepdb1
+      - DATABASE_NAME=oracle-db:1521/FREEPDB1
 
   postgresql:
     <<: *base
